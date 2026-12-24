@@ -1,0 +1,8 @@
+bin/
+obj/
+.idea/
+.vs/
+publicado/
+*.user
+# Las copias de bases de datos nunca van al repositorio
+*.bak
