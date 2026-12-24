@@ -180,13 +180,16 @@ public sealed class DatabaseBackups(ICommandRunner runner, SqlServerContainer se
     private async Task RestoreFileAsync(string container, ConnectionInfo connection, string path)
     {
         var name = SqlText.Name(connection.Database);
+        // Si una restauración se rompe a medias la base queda en RESTORING, y ahí no admite ALTER DATABASE.
+        // Sin esta condición fallaría justo la vuelta al estado anterior. Tampoco se cumple si no existe.
+        var ifOnline = $"IF DATABASEPROPERTYEX({SqlText.Literal(connection.Database)}, 'Status') = 'ONLINE'";
         try
         {
             // Todo en la misma conexión: en SINGLE_USER solo cabe una, y otra podría ocupar su sitio.
             await _sql.RunAsync(container, connection,
-                $"IF DB_ID({SqlText.Literal(connection.Database)}) IS NOT NULL ALTER DATABASE {name} SET SINGLE_USER WITH ROLLBACK IMMEDIATE; "
+                $"{ifOnline} ALTER DATABASE {name} SET SINGLE_USER WITH ROLLBACK IMMEDIATE; "
                 + $"RESTORE DATABASE {name} FROM DISK = {SqlText.Literal(path)} WITH REPLACE, CHECKSUM; "
-                + $"ALTER DATABASE {name} SET MULTI_USER;",
+                + $"{ifOnline} ALTER DATABASE {name} SET MULTI_USER;",
                 "No se ha podido restaurar la copia.").ConfigureAwait(false);
         }
         catch (TallerException)

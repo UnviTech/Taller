@@ -40,9 +40,9 @@ public sealed class SqlCmd(ICommandRunner runner)
             return new TallerException($"{problem} SQL Server ha rechazado el usuario o la contraseña.",
                 "Comprueba la cadena de conexión en los user secrets.");
 
-        // Cada error son dos líneas: «Msg 3201, Level 16…» y el texto. El resumen final no aporta nada.
+        // Cada error son dos líneas: «Msg 3201, Level 16…» y el texto. El progreso y el resumen final no aportan nada.
         var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(x => !x.StartsWith("Msg ") && !x.EndsWith("is terminating abnormally.")).Take(4);
+            .Where(x => !x.StartsWith("Msg ") && !x.StartsWith("Processed ") && !x.EndsWith("is terminating abnormally.")).Take(4);
         return new TallerException($"{problem} SQL Server dice: {string.Join(' ', lines)}", "Tienes más detalles en el log de SQL Server.");
     }
 }

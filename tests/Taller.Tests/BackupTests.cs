@@ -157,6 +157,8 @@ public class BackupTests
 
         Assert.Equal(BackupKind.BeforeRestore, result.Backup!.Kind);
         var order = fake.Sql.Select(x => Regex.Match(x.ToString(), "VERIFYONLY|HEADERONLY|BACKUP DATABASE|RESTORE DATABASE").Value).Where(x => x != "");
+        // Una base a medio restaurar no admite SINGLE_USER: solo se pide si está en línea.
+        Assert.Contains("= 'ONLINE' ALTER DATABASE [Prueba] SET SINGLE_USER", fake.Runner.Commands.Single(x => x.Contains("RESTORE DATABASE")));
         Assert.Equal(["VERIFYONLY", "HEADERONLY", "BACKUP DATABASE", "VERIFYONLY", "RESTORE DATABASE"], order);
     }
 
