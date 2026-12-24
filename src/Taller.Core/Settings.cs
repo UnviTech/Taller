@@ -21,8 +21,10 @@ public sealed class Settings
         Converters = { new JsonStringEnumConverter() },
     };
 
+    // DoNotVerify: sin él, .NET devuelve una ruta vacía cuando ~/.config todavía no existe.
     public static string DefaultFile { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "taller", "ajustes.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+        "taller", "ajustes.json");
 
     public string Container { get; set; } = "mssql";
     public string? LastSolution { get; set; }
