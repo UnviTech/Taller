@@ -49,7 +49,7 @@ public static class ThemeApplier
             "TextControlPlaceholderForegroundPointerOver", "TextControlPlaceholderForegroundFocused");
         Set(p.Accent, "TextControlBorderBrushFocused");
 
-        Set(p.Raised, "ComboBoxBackground", "ComboBoxBackgroundDisabled", "ComboBoxBorderBrushDisabled",
+        Set(p.Raised, "ComboBoxBackground", "ComboBoxBackgroundUnfocused", "ComboBoxBackgroundDisabled", "ComboBoxBorderBrushDisabled",
             "ToggleButtonBackground", "ToggleButtonBackgroundDisabled");
         Set(hover, "ComboBoxBackgroundPointerOver", "ToggleButtonBackgroundPointerOver", "ComboBoxItemBackgroundPointerOver");
         Set(p.Selection, "ComboBoxBackgroundPressed", "ComboBoxItemBackgroundPressed", "ComboBoxItemBackgroundSelected",
@@ -60,7 +60,8 @@ public static class ThemeApplier
         Set(p.Dim, "ComboBoxBorderBrushPointerOver", "ComboBoxDropDownGlyphForeground", "ComboBoxPlaceHolderForeground");
         Set(p.Accent, "ToggleButtonBorderBrushChecked", "ToggleButtonBorderBrushCheckedPointerOver", "ToggleButtonBorderBrushCheckedPressed");
         Set(p.Background, "ComboBoxDropDownBackground");
-        Set(p.Text, "ComboBoxForeground", "ComboBoxForegroundFocused", "ComboBoxItemForeground", "ComboBoxItemForegroundPointerOver",
+        Set(p.Text, "ComboBoxForeground", "ComboBoxForegroundFocused", "ComboBoxForegroundFocusedPressed", "ComboBoxDropDownGlyphForegroundFocused",
+            "ComboBoxDropDownGlyphForegroundFocusedPressed", "ComboBoxItemForeground", "ComboBoxItemForegroundPointerOver",
             "ComboBoxItemForegroundPressed", "ComboBoxItemForegroundSelected", "ComboBoxItemForegroundSelectedPointerOver",
             "ComboBoxItemForegroundSelectedPressed", "ToggleButtonForeground", "ToggleButtonForegroundPointerOver",
             "ToggleButtonForegroundPressed", "ToggleButtonForegroundChecked", "ToggleButtonForegroundCheckedPointerOver",
