@@ -24,6 +24,11 @@ public sealed partial class SqlServerViewModel(SqlServerContainer container, Set
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(StopCommand), nameof(RestartCommand), nameof(SaveNameCommand))]
     private string? _action;
 
+    /// <summary>Hay una copia o restauración en marcha: no se puede parar ni cambiar de contenedor.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(StopCommand), nameof(RestartCommand), nameof(SaveNameCommand))]
+    private bool _inUse;
+
     [ObservableProperty]
     private string? _error;
 
@@ -51,8 +56,8 @@ public sealed partial class SqlServerViewModel(SqlServerContainer container, Set
     public bool HasProblem => Action is null && Status?.State is ContainerState.NoDocker or ContainerState.Missing;
 
     private bool CanStart => Action is null && Status?.State == ContainerState.Stopped;
-    private bool CanStop => Action is null && Status?.State is ContainerState.Starting or ContainerState.Ready;
-    private bool CanSaveName => Action is null && ContainerName.Trim() != settings.Container;
+    private bool CanStop => Action is null && !InUse && Status?.State is ContainerState.Starting or ContainerState.Ready;
+    private bool CanSaveName => Action is null && !InUse && ContainerName.Trim() != settings.Container;
 
     /// <summary>Actualiza el estado hasta que se cancela, al cerrar la ventana.</summary>
     public async Task WatchAsync(CancellationToken ct)
