@@ -51,7 +51,7 @@ public sealed class SqlServerContainer(ICommandRunner runner, Func<IPEndPoint, C
             case "paused":
                 return new ContainerStatus(ContainerState.Stopped, "Está en pausa. Al arrancarlo seguirá donde estaba.");
             default:
-                return new ContainerStatus(ContainerState.Stopped, "Los datos siguen guardados en su volumen.");
+                return new ContainerStatus(ContainerState.Stopped, "Al pararlo no se pierden los datos.");
         }
     }
 
@@ -107,7 +107,7 @@ public sealed class SqlServerContainer(ICommandRunner runner, Func<IPEndPoint, C
             return;
         throw Explain(result.Error, name) is var (_, problem, advice)
             ? new TallerException(problem, advice)
-            : new TallerException($"Docker no ha podido completar la orden «{action}»: {result.Error.Trim()}",
+            : new TallerException($"Docker no ha podido completar la orden «{action}»: {result.Error.Trim().TrimEnd('.')}.",
                 $"Prueba en la terminal con: docker {action} {name}");
     }
 

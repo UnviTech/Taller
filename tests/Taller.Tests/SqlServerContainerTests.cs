@@ -107,7 +107,7 @@ public class SqlServerContainerTests
     public async Task Failed_action_explains_the_problem()
     {
         var container = new SqlServerContainer(new FakeRunner(_ => Error("port is already allocated")));
-        Assert.Contains("already allocated", (await Assert.ThrowsAsync<TallerException>(() => container.RestartAsync("mssql", Ct))).Problem);
+        Assert.EndsWith("already allocated.", (await Assert.ThrowsAsync<TallerException>(() => container.RestartAsync("mssql", Ct))).Problem);
     }
 
     [Theory]
