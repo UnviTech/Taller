@@ -73,6 +73,11 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
+  <Style Selector="ProgressBar">
+    <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+    <Setter Property="Background" Value="{DynamicResource AppLine}" />
+  </Style>
+
   <!-- Log: letra de ancho fijo, líneas juntas y sin partir. -->
   <Style Selector="ListBox.log">
     <Setter Property="Background" Value="Transparent" />
