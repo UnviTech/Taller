@@ -26,6 +26,9 @@ public sealed class Settings
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
         "taller", "ajustes.json");
 
+    // Dos cambios seguidos no deben escribir el archivo a la vez.
+    private readonly SemaphoreSlim _saving = new(1);
+
     public string Container { get; set; } = "mssql";
     public string? LastSolution { get; set; }
     /// <summary>Último modo de arranque, por ruta de proyecto.</summary>
@@ -59,9 +62,17 @@ public sealed class Settings
     {
         path ??= DefaultFile;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        // Se escribe aparte y se cambia de golpe: si algo falla a medias, queda el anterior.
-        var temporary = path + ".tmp";
-        await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(this, Options), ct).ConfigureAwait(false);
-        File.Move(temporary, path, overwrite: true);
+        await _saving.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            // Se escribe aparte y se cambia de golpe: si algo falla a medias, queda el anterior.
+            var temporary = path + ".tmp";
+            await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(this, Options), ct).ConfigureAwait(false);
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            _saving.Release();
+        }
     }
 }
