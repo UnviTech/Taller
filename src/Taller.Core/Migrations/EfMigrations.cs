@@ -67,6 +67,8 @@ public sealed class EfMigrations(ICommandRunner runner, Func<IPEndPoint, Cancell
     {
         // Se compila aparte porque dotnet ef no restaura los paquetes ni explica los errores de compilación.
         var build = await RunAsync(projects, onLine, ct, "build", projects.Startup.Path, "-nologo", "-v", "quiet").ConfigureAwait(false);
+        if ((build.Output + build.Error).Contains("No .NET SDKs were found", StringComparison.OrdinalIgnoreCase))
+            throw new TallerException("No se encuentra el SDK de .NET.", "Comprueba en la terminal que «mise ls dotnet» lo muestra instalado.");
         if (!build.Success)
             throw new TallerException($"{projects.Startup.Name} no compila.", "Los errores están en la salida: corrígelos y vuelve a consultar.");
 

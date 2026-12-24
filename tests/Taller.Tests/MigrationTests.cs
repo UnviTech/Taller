@@ -65,6 +65,7 @@ public class MigrationTests
 
     [Theory]
     [InlineData("dotnet build", "Web.cs(1,1): error CS1002: ; expected", "no compila")]
+    [InlineData("dotnet build", "No .NET SDKs were found.", "SDK de .NET")]
     [InlineData("dbcontext info", "error:   More than one DbContext was found. Specify", "varios DbContext")]
     [InlineData("dbcontext info", "Could not execute because the specified command or file was not found.", "dotnet tool install")]
     [InlineData("migrations list", "error:   Algo raro", "EF dice: Algo raro")]
