@@ -181,13 +181,7 @@ public sealed partial class ProjectsViewModel(ICommandRunner tools, Redactor red
     }
 
     public Task StopAllAsync() => Task.WhenAll(Owned.Select(x => RunAsync(x, x.Runner.StopAsync)));
-
-    internal void RememberMode(ProjectRowViewModel row)
-    {
-        settings.RunModes[row.Runner.Project.Path] = row.Mode;
-        _ = SaveAsync();
-    }
-
+    
     private async Task SaveAsync()
     {
         try

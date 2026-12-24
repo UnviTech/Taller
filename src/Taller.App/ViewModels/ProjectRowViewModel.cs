@@ -52,8 +52,6 @@ public sealed partial class ProjectRowViewModel : ObservableObject
     private bool CanStart => Runner.State is RunState.Stopped or RunState.Failed && !Runner.IsOwned;
     private bool CanStop => Runner.IsOwned && Runner.State != RunState.Stopping;
 
-    partial void OnModeChanged(RunMode value) => _parent.RememberMode(this);
-
     [RelayCommand(CanExecute = nameof(CanStart))]
     private Task StartAsync() => _parent.RunAsync(this, () => Runner.StartAsync(Mode));
 
