@@ -49,6 +49,24 @@ public static class ThemeApplier
             "TextControlPlaceholderForegroundPointerOver", "TextControlPlaceholderForegroundFocused");
         Set(p.Accent, "TextControlBorderBrushFocused");
 
+        Set(p.Raised, "ComboBoxBackground", "ComboBoxBackgroundDisabled", "ComboBoxBorderBrushDisabled",
+            "ToggleButtonBackground", "ToggleButtonBackgroundDisabled");
+        Set(hover, "ComboBoxBackgroundPointerOver", "ToggleButtonBackgroundPointerOver", "ComboBoxItemBackgroundPointerOver");
+        Set(p.Selection, "ComboBoxBackgroundPressed", "ComboBoxItemBackgroundPressed", "ComboBoxItemBackgroundSelected",
+            "ComboBoxItemBackgroundSelectedPointerOver", "ComboBoxItemBackgroundSelectedPressed",
+            "ComboBoxItemBackgroundSelectedUnfocused", "ToggleButtonBackgroundPressed",
+            "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed");
+        Set(p.Line, "ComboBoxBorderBrush", "ComboBoxDropDownBorderBrush", "ToggleButtonBorderBrush");
+        Set(p.Dim, "ComboBoxBorderBrushPointerOver", "ComboBoxDropDownGlyphForeground", "ComboBoxPlaceHolderForeground");
+        Set(p.Accent, "ToggleButtonBorderBrushChecked", "ToggleButtonBorderBrushCheckedPointerOver", "ToggleButtonBorderBrushCheckedPressed");
+        Set(p.Background, "ComboBoxDropDownBackground");
+        Set(p.Text, "ComboBoxForeground", "ComboBoxForegroundFocused", "ComboBoxItemForeground", "ComboBoxItemForegroundPointerOver",
+            "ComboBoxItemForegroundPressed", "ComboBoxItemForegroundSelected", "ComboBoxItemForegroundSelectedPointerOver",
+            "ComboBoxItemForegroundSelectedPressed", "ToggleButtonForeground", "ToggleButtonForegroundPointerOver",
+            "ToggleButtonForegroundPressed", "ToggleButtonForegroundChecked", "ToggleButtonForegroundCheckedPointerOver",
+            "ToggleButtonForegroundCheckedPressed");
+        Set(p.Background.Mix(p.Text, 0.42), "ComboBoxForegroundDisabled", "ToggleButtonForegroundDisabled");
+
         void Set(Rgb color, params string[] names)
         {
             // Immutable: se puede compartir entre controles sin coste.
