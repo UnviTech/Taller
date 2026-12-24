@@ -141,7 +141,9 @@ public sealed partial class BackupsViewModel : ObservableObject
         });
     }
 
-    [RelayCommand(CanExecute = nameof(CanRestore))]
+    // Por defecto el botón se desactiva mientras dura el método, también durante la pregunta, y al cancelar
+    // se habría perdido el foco. De que no se repita ya se encarga CanCreate.
+    [RelayCommand(CanExecute = nameof(CanRestore), AllowConcurrentExecutions = true)]
     private async Task RestoreAsync(BackupRow row)
     {
         // Se guarda antes de preguntar: se restaura lo que se ha confirmado, pase lo que pase detrás.
