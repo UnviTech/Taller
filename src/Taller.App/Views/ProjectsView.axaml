@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Taller.App.ViewModels"
+             x:Class="Taller.App.Views.ProjectsView"
+             x:DataType="vm:ProjectsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="12">
+
+      <!-- Un Grid reparte el ancho en columnas, como grid-template-columns: «*» es lo que sobre. -->
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <Label Content="_Solución" Target="{Binding #SolutionBox}" VerticalAlignment="Center" Padding="0" />
+        <ComboBox Name="SolutionBox" Grid.Column="1" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Solutions}" SelectedItem="{Binding Selected}"
+                  IsEnabled="{Binding CanChangeSolution}"
+                  ToolTip.Tip="Para cambiar de solución, para antes sus proyectos" ToolTip.ShowOnDisabled="True">
+          <!-- Un DataTemplate es un RenderFragment<T>: cómo se dibuja cada elemento de la lista. -->
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Classes="dim" Text="{Binding Folder}" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Grid.Column="2" Content="_Elegir…" Click="PickSolution" IsEnabled="{Binding CanChangeSolution}" />
+      </Grid>
+
+      <Border Classes="card error" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="_Cerrar" Command="{Binding DismissErrorCommand}" VerticalAlignment="Top" Margin="12,0,0,0" />
+          <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <TextBlock Classes="dim" Text="{Binding Message}" TextWrapping="Wrap"
+                 IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- ItemsControl es el @foreach. -->
+      <ItemsControl ItemsSource="{Binding Projects}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="12" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <WrapPanel ItemSpacing="10" LineSpacing="4">
+                  <Ellipse Classes="state" Classes.ready="{Binding IsReady}" Classes.starting="{Binding IsStarting}" Classes.problem="{Binding HasProblem}" />
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" />
+                  <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" />
+                  <TextBlock Classes="dim" Text="{Binding Url}" VerticalAlignment="Center" />
+                </WrapPanel>
+                <TextBlock Classes="dim" Text="{Binding Detail}" TextWrapping="Wrap"
+                           IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <ComboBox SelectedIndex="{Binding ModeIndex}" IsEnabled="{Binding CanChangeMode}" Width="190"
+                            AutomationProperties.Name="Modo de arranque">
+                    <ComboBoxItem>Normal</ComboBoxItem>
+                    <ComboBoxItem>Recargar al guardar</ComboBoxItem>
+                  </ComboBox>
+                  <Button Content="Arrancar" Command="{Binding StartCommand}" />
+                  <Button Content="Parar" Command="{Binding StopCommand}" />
+                  <Button Content="Abrir" Click="OpenInBrowser" IsEnabled="{Binding CanOpen}" />
+                  <Button Content="Log" Command="{Binding ShowLogCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
