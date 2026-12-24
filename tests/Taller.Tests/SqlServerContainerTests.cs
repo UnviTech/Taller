@@ -11,18 +11,6 @@ public class SqlServerContainerTests
     private const string Published = """{"1433/tcp":[{"HostIp":"127.0.0.1","HostPort":"1433"}]}""";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    /// <summary>Sustituye a docker: apunta las órdenes y contesta lo que diga el test.</summary>
-    private sealed class FakeRunner(Func<Command, CommandResult> answer) : ICommandRunner
-    {
-        public List<string> Commands { get; } = [];
-
-        public Task<CommandResult> RunAsync(Command command, Action<OutputLine>? onLine = null, CancellationToken ct = default)
-        {
-            Commands.Add(command.ToString());
-            return Task.FromResult(answer(command));
-        }
-    }
-
     private static CommandResult Inspect(string state, string ports = "{}") =>
         new(0, $$"""{"state":"{{state}}","ports":{{ports}}}""", "");
 
