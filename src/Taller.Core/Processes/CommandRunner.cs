@@ -23,13 +23,14 @@ public sealed class CommandRunner(Redactor redactor) : ICommandRunner
         var output = new StringBuilder();
         var error = new StringBuilder();
 
-        var process = RunningProcess.Start(command, line =>
+        // Lanzar un proceso bloquea unos milisegundos: se hace fuera del hilo de la ventana.
+        var process = await Task.Run(() => RunningProcess.Start(command, line =>
         {
             var target = line.IsError ? error : output;
             lock (target)
                 target.AppendLine(line.Text);
             onLine?.Invoke(line);
-        }, redactor);
+        }, redactor), CancellationToken.None).ConfigureAwait(false);
 
         try
         {
