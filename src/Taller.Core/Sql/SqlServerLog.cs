@@ -49,6 +49,9 @@ public sealed class SqlServerLog(Redactor redactor)
 
         void Add(OutputLine line)
         {
+            // SQL Server deja una línea en blanco entre mensajes: sin ellas cabe el doble.
+            if (string.IsNullOrWhiteSpace(line.Text))
+                return;
             // Si Docker falla se reintenta sin parar: el mismo aviso se escribe una sola vez.
             if (line.IsError && line.Text == lastError)
                 return;
