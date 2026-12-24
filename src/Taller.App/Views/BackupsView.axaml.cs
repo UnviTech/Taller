@@ -18,17 +18,10 @@ public partial class BackupsView : UserControl
         viewModel.PropertyChanged += (_, change) =>
         {
             if (change.PropertyName == nameof(BackupsViewModel.IsBusy) && !viewModel.IsBusy)
-                Dispatcher.UIThread.Post(RecoverFocus, DispatcherPriority.Loaded);
+                Dispatcher.UIThread.Post(() => CreateButton.FocusIfLost(), DispatcherPriority.Loaded);
         };
         viewModel.Confirm = async message => await ConfirmDialog.AskAsync(
             (Window)TopLevel.GetTopLevel(this)!, "Restaurar copia", message, "Restaurar", "Cancelar") == 0;
-    }
-
-    // Un botón que se desactiva pierde el foco, y al terminar habría que recorrer la ventana con el tabulador.
-    private void RecoverFocus()
-    {
-        if (IsEffectivelyVisible && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is null or Window)
-            CreateButton.Focus();
     }
 
     private async void OpenFolder(object? sender, RoutedEventArgs e)
