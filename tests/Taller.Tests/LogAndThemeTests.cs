@@ -29,6 +29,34 @@ public sealed class LogAndThemeTests
     }
 
     [Fact]
+    public void Log_gives_only_the_new_lines()
+    {
+        var log = new LogBuffer(capacity: 3);
+        log.Add("a");
+        var (lines, first, next) = log.ReadFrom(0);
+        Assert.Equal(("a", 0, 1), (Assert.Single(lines).Text, first, next));
+        Assert.Empty(log.ReadFrom(next).Lines);
+
+        for (var i = 0; i < 4; i++)
+            log.Add("b");
+        (lines, first, next) = log.ReadFrom(next);
+        Assert.Equal((3, 2, 5), (lines.Count, first, next));
+
+        log.Clear();
+        Assert.Equal(5, log.ReadFrom(5).First);
+    }
+
+    [Theory]
+    [InlineData("fail: Microsoft.EntityFrameworkCore", LogLevel.Error)]
+    [InlineData("Program.cs(3,1): error CS0103: no existe", LogLevel.Error)]
+    [InlineData("2026-12-24 Logon Error: 18456, Severity: 14, State: 8.", LogLevel.Error)]
+    [InlineData("warn: Kestrel", LogLevel.Warning)]
+    [InlineData("    0 Errores", LogLevel.Normal)]
+    // Fallo conocido del SDK (dotnet/sdk#54309): no es un error del proyecto.
+    [InlineData("dotnet watch ❌ Failed to read '/x/obj\\Debug/net10.0/staticwebassets.development.json'", LogLevel.Normal)]
+    public void Recognises_level(string text, LogLevel expected) => Assert.Equal(expected, new LogLine(0, text).Level);
+
+    [Fact]
     public void Log_can_be_written_from_several_threads()
     {
         var log = new LogBuffer(5000);
