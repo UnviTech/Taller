@@ -12,9 +12,10 @@ internal static class Program
     {
         var builder = AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace();
 
-        // UsePlatformDetect usaría X11 (a través de XWayland). El soporte nativo de Wayland hay que
-        // pedirlo aparte. Si diera problemas, TALLER_X11=1 vuelve a XWayland.
-        var wayland = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"));
-        return wayland && Environment.GetEnvironmentVariable("TALLER_X11") != "1" ? builder.UseWayland() : builder;
+        // UsePlatformDetect usa X11, que en Hyprland funciona a través de XWayland. El soporte nativo de
+        // Wayland (Avalonia 12.2.2) aún falla al escribir tildes con teclas muertas y al pegar texto con
+        // acentos (AvaloniaUI/Avalonia#23268 y #22887), y una vez dibujó la ventana con otro tamaño.
+        // TALLER_WAYLAND=1 lo activa, para volver a probarlo cuando se actualice Avalonia.
+        return Environment.GetEnvironmentVariable("TALLER_WAYLAND") == "1" ? builder.UseWayland() : builder;
     }
 }
