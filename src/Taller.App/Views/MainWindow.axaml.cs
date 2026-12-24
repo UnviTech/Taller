@@ -9,6 +9,7 @@ namespace Taller.App.Views;
 public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel? _viewModel;
+    private Button? _lastPressed;
     private bool _closingAsked;
     private bool _readyToClose;
 
@@ -21,6 +22,18 @@ public partial class MainWindow : Window
         // async void solo es aceptable en eventos como este. OpenAsync ya trata sus errores.
         Opened += async (_, _) => await viewModel.OpenAsync();
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnTab, RoutingStrategies.Tunnel);
+        AddHandler(Button.ClickEvent, (_, e) => _lastPressed = e.Source as Button, handledEventsToo: true);
+    }
+
+    // «Arrancar» se desactiva al pulsarlo y pierde el foco. El tabulador sigue desde allí, por ejemplo
+    // en «Parar», en vez de empezar otra vez por el principio de la ventana.
+    private void OnTab(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Tab && _lastPressed is { } button && button.IsFocusOutside() && button.FindUsable() is { } next)
+            e.Handled = next.Focus(NavigationMethod.Tab);
+        if (e.Key == Key.Tab)
+            _lastPressed = null;
     }
 
     private void OnShortcut(object? sender, KeyEventArgs e)

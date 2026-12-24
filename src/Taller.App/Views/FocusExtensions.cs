@@ -12,10 +12,25 @@ internal static class FocusExtensions
     /// </summary>
     public static void FocusIfLost(this Control control)
     {
+        if (control.IsFocusOutside())
+            control.Focus();
+    }
+
+    /// <summary>Si el control se ve y el foco no está en ninguno de su misma pestaña.</summary>
+    public static bool IsFocusOutside(this Control control)
+    {
         // Avalonia a veces deja el foco en nada y a veces en la cabecera de la pestaña.
         var focused = TopLevel.GetTopLevel(control)?.FocusManager?.GetFocusedElement() as Visual;
-        if (control.IsEffectivelyVisible && control.FindAncestorOfType<UserControl>() is { } view
-            && (focused is null || !view.IsVisualAncestorOf(focused)))
-            control.Focus();
+        return control.IsEffectivelyVisible && control.FindAncestorOfType<UserControl>() is { } view
+            && (focused is null || !view.IsVisualAncestorOf(focused));
+    }
+
+    /// <summary>El propio botón o, si está desactivado, el siguiente de su grupo que se pueda pulsar.</summary>
+    public static Button? FindUsable(this Button button)
+    {
+        var group = (button.Parent as Panel)?.Children.OfType<Button>().ToList() ?? [];
+        var position = group.IndexOf(button);
+        return button.IsEffectivelyEnabled ? button
+            : group.Skip(position + 1).Concat(group.Take(position)).FirstOrDefault(x => x.IsEffectivelyEnabled);
     }
 }
