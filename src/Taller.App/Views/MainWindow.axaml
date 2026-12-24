@@ -1,0 +1,6 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Taller.App.Views.MainWindow"
+        Title="Taller" Width="1000" Height="640" MinWidth="480" MinHeight="320">
+  <TextBlock Classes="title" Text="Taller" Margin="16" />
+</Window>

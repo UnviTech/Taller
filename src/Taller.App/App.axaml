@@ -1,0 +1,11 @@
+<!-- App.axaml es como App.razor más el CSS global: recursos y estilos para toda la aplicación. -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Taller.App.App"
+             Name="Taller">
+  <Application.Styles>
+    <!-- Fluent trae el dibujo de todos los controles. Sus colores los cambia ThemeApplier. -->
+    <FluentTheme DensityStyle="Compact" />
+    <StyleInclude Source="/Theming/Styles.axaml" />
+  </Application.Styles>
+</Application>

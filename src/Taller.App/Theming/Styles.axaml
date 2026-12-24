@@ -1,0 +1,71 @@
+<!--
+  Estilos comunes, como un CSS: «Button.accent» se aplica a <Button Classes="accent">.
+  La diferencia con CSS es que «/template/» entra en las piezas internas de un control.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource AppBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- Marco del control que tiene el teclado, para saber siempre dónde se está. -->
+  <Style Selector=":is(Control):focus-visible">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource AppAccent}" BorderThickness="2" CornerRadius="5" Margin="-2" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="TextBlock.dim">
+    <Setter Property="Foreground" Value="{DynamicResource AppDim}" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource AppDeep}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AppLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.error">
+    <Setter Property="BorderBrush" Value="{DynamicResource AppRed}" />
+  </Style>
+
+  <!-- Punto de estado: gris si no se sabe o está parado. -->
+  <Style Selector="Ellipse.state">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="Fill" Value="{DynamicResource AppDim}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Ellipse.state.ready"><Setter Property="Fill" Value="{DynamicResource AppGreen}" /></Style>
+  <Style Selector="Ellipse.state.starting"><Setter Property="Fill" Value="{DynamicResource AppYellow}" /></Style>
+  <Style Selector="Ellipse.state.problem"><Setter Property="Fill" Value="{DynamicResource AppRed}" /></Style>
+
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Foreground" Value="{DynamicResource AppDim}" />
+  </Style>
+  <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource AppText}" />
+  </Style>
+  <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe">
+    <Setter Property="Background" Value="{DynamicResource AppAccent}" />
+  </Style>
+</Styles>
