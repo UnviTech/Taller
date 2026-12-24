@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Abre las vistas en memoria, sin pantalla, para probarlas con ratón y teclado simulados -->
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
     <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
   <ItemGroup>
