@@ -66,14 +66,6 @@
     <Setter Property="Padding" Value="12,5" />
   </Style>
 
-  <Style Selector="TextBox">
-    <Setter Property="PlaceholderForeground" Value="{DynamicResource AppDim}" />
-  </Style>
-  <!-- Fluent hace casi transparente el texto de ayuda de las casillas. -->
-  <Style Selector="TextBox /template/ TextBlock#PART_Placeholder">
-    <Setter Property="Opacity" Value="1" />
-  </Style>
-
   <!-- La misma altura que los botones, para que queden alineados. -->
   <Style Selector="ComboBox">
     <Setter Property="MinHeight" Value="29" />

@@ -32,6 +32,8 @@ public static class ThemeApplier
         Set(p.Blue, "AppBlue");
 
         // Los nombres que usa el tema Fluent por dentro.
+        // Fluent hace medio transparente el texto de ayuda de las casillas, y Dim ya está calculado para leerse.
+        app.Resources["TextControlPlaceholderOpacity"] = 1.0;
         var hover = p.Raised.Mix(p.Text, 0.08);
         Set(p.Raised, "ButtonBackground", "ButtonBackgroundDisabled", "ButtonBorderBrushDisabled");
         Set(p.Line, "ButtonBorderBrush");
