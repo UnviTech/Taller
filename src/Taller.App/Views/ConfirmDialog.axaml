@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Taller.App.Views.ConfirmDialog"
+        Width="480" SizeToContent="Height" CanResize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="20" Spacing="16">
+    <TextBlock Name="MessageText" TextWrapping="Wrap" />
+    <WrapPanel Name="Buttons" ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right" />
+  </StackPanel>
+</Window>

@@ -9,7 +9,8 @@
     <KeyBinding Gesture="F5" Command="{Binding SqlServer.RefreshCommand}" />
   </Window.KeyBindings>
 
-  <TabControl Padding="0">
+  <!-- Las pestañas se cambian con Ctrl+1, Ctrl+2… (en MainWindow.axaml.cs) -->
+  <TabControl Padding="0" SelectedIndex="{Binding SelectedTab}">
     <TabItem>
       <!-- El punto va en la pestaña para ver el estado desde cualquiera de ellas. -->
       <TabItem.Header>
@@ -19,6 +20,12 @@
         </StackPanel>
       </TabItem.Header>
       <v:SqlServerView DataContext="{Binding SqlServer}" />
+    </TabItem>
+    <TabItem Header="Proyectos">
+      <v:ProjectsView DataContext="{Binding Projects}" />
+    </TabItem>
+    <TabItem Header="Logs">
+      <v:LogsView Name="LogsPanel" DataContext="{Binding Logs}" />
     </TabItem>
   </TabControl>
 </Window>

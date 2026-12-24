@@ -43,6 +43,10 @@ public partial class App : Application
     {
         var settings = Task.Run(() => Settings.LoadAsync()).GetAwaiter().GetResult();
         var runner = new CommandRunner(Redactor.Default);
-        return new MainWindowViewModel(new SqlServerViewModel(new SqlServerContainer(runner), settings, () => settings.SaveAsync()));
+        Func<Task> save = () => settings.SaveAsync();
+        return new MainWindowViewModel(
+            new SqlServerViewModel(new SqlServerContainer(runner), settings, save),
+            new ProjectsViewModel(runner, Redactor.Default, settings, save),
+            new SqlServerLog(Redactor.Default));
     }
 }
