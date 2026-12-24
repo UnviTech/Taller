@@ -3,7 +3,12 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Taller.App.Theming;
+using Taller.App.ViewModels;
 using Taller.App.Views;
+using Taller.Core;
+using Taller.Core.Data;
+using Taller.Core.Processes;
+using Taller.Core.Sql;
 using Taller.Core.Theming;
 
 namespace Taller.App;
@@ -28,8 +33,16 @@ public partial class App : Application
             _themeWatcher.Changed += palette => Dispatcher.UIThread.Post(() => ThemeApplier.Apply(this, palette));
             desktop.Exit += (_, _) => _themeWatcher.Dispose();
 
-            desktop.MainWindow = new MainWindow();
+            desktop.MainWindow = new MainWindow(CreateViewModel());
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // Aquí se unen las piezas a mano. Son pocas y no compensa un contenedor de dependencias.
+    private static MainWindowViewModel CreateViewModel()
+    {
+        var settings = Task.Run(() => Settings.LoadAsync()).GetAwaiter().GetResult();
+        var runner = new CommandRunner(Redactor.Default);
+        return new MainWindowViewModel(new SqlServerViewModel(new SqlServerContainer(runner), settings, () => settings.SaveAsync()));
     }
 }

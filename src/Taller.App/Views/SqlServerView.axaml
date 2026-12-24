@@ -1,0 +1,61 @@
+<!--
+  Un UserControl es un componente. x:DataType dice de qué clase es su ViewModel, y así
+  {Binding Algo} se comprueba al compilar (parecido a @Algo, pero se actualiza solo).
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Taller.App.ViewModels"
+             x:Class="Taller.App.Views.SqlServerView"
+             x:DataType="vm:SqlServerViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="12" MaxWidth="760" HorizontalAlignment="Stretch">
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <!-- Classes.ready="{Binding IsReady}" es el class="@(IsReady ? "ready" : "")" de Blazor -->
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Ellipse Classes="state" Classes.ready="{Binding IsReady}" Classes.starting="{Binding IsStarting}" Classes.problem="{Binding HasProblem}" />
+            <TextBlock Classes="title" Text="{Binding StateText}" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
+
+          <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+          <TextBlock Classes="dim" TextWrapping="Wrap">
+            <Run Text="Contenedor:" /><Run Text=" " /><Run Text="{Binding CurrentName, Mode=OneWay}" />
+          </TextBlock>
+          <TextBlock Classes="dim" IsVisible="{Binding Address, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Run Text="Dirección:" /><Run Text=" " /><Run Text="{Binding Address, Mode=OneWay}" />
+          </TextBlock>
+
+          <!-- WrapPanel pasa a otra línea lo que no cabe, como flex-wrap. El guion bajo marca la
+               tecla rápida: _Arrancar se pulsa con Alt+A. -->
+          <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">
+            <Button Content="_Arrancar" Command="{Binding StartCommand}" />
+            <Button Content="_Parar" Command="{Binding StopCommand}" />
+            <Button Content="_Reiniciar" Command="{Binding RestartCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card error" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="_Cerrar" Command="{Binding DismissErrorCommand}" VerticalAlignment="Top" Margin="12,0,0,0" />
+          <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <Label Content="_Nombre del contenedor" Target="{Binding #NameBox}" Padding="0" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <TextBox Name="NameBox" Text="{Binding ContainerName}" Width="260" VerticalContentAlignment="Center">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding SaveNameCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+            <Button Content="_Guardar" Command="{Binding SaveNameCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

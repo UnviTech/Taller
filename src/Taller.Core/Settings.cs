@@ -46,6 +46,11 @@ public sealed class Settings
             File.Move(path, path + ".dañado", overwrite: true);
             return new Settings();
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Sin permiso de lectura se sigue con los valores por defecto.
+            return new Settings();
+        }
     }
 
     public async Task SaveAsync(string? path = null, CancellationToken ct = default)
