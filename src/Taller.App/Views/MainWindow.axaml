@@ -27,5 +27,8 @@
     <TabItem Header="Logs">
       <v:LogsView Name="LogsPanel" DataContext="{Binding Logs}" />
     </TabItem>
+    <TabItem Header="Copias">
+      <v:BackupsView DataContext="{Binding Backups}" />
+    </TabItem>
   </TabControl>
 </Window>

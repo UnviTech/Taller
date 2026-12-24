@@ -23,6 +23,9 @@ public sealed partial class ProjectsViewModel(ICommandRunner tools, Redactor red
     public ObservableCollection<SolutionChoice> Solutions { get; } = [];
     public ObservableCollection<ProjectRowViewModel> Projects { get; } = [];
 
+    /// <summary>Bases de datos que usan los proyectos de la solución.</summary>
+    public List<DatabaseChoice> Databases { get; } = [];
+
     [ObservableProperty]
     private SolutionChoice? _selected;
 
@@ -106,6 +109,7 @@ public sealed partial class ProjectsViewModel(ICommandRunner tools, Redactor red
             Selected = choice;
             Error = null;
             Projects.Clear();
+            Databases.Clear();
             Message = "Leyendo la solución…";
 
             var solution = await SolutionInfo.ReadAsync(path);
@@ -114,8 +118,8 @@ public sealed partial class ProjectsViewModel(ICommandRunner tools, Redactor red
             {
                 try
                 {
-                    // Aquí interesa el efecto: sus contraseñas quedan registradas y se taparán en el log.
-                    await ProjectConfiguration.FindConnectionsAsync(project, redactor);
+                    // Además de encontrarlas, registra sus contraseñas para taparlas en el log.
+                    AddDatabases(project, await ProjectConfiguration.FindConnectionsAsync(project, redactor));
                 }
                 catch (TallerException ex)
                 {
@@ -139,6 +143,21 @@ public sealed partial class ProjectsViewModel(ICommandRunner tools, Redactor red
         {
             _loading = false;
             OnProjectsChanged?.Invoke();
+        }
+    }
+
+    private void AddDatabases(ProjectInfo project, IEnumerable<FoundConnection> connections)
+    {
+        foreach (var connection in connections)
+        {
+            try
+            {
+                Databases.Add(new DatabaseChoice(connection.Parse(), project.Name));
+            }
+            catch (TallerException)
+            {
+                // No es de SQL Server (Redis, SQLite…): aquí no pinta nada.
+            }
         }
     }
 

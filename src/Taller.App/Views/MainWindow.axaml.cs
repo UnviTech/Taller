@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     {
         if (e.KeyModifiers != KeyModifiers.Control || _viewModel is null)
             return;
-        if (e.Key is >= Key.D1 and <= Key.D3)
+        if (e.Key is >= Key.D1 and <= Key.D4)
         {
             _viewModel.SelectedTab = e.Key - Key.D1;
             e.Handled = true;
@@ -55,6 +55,12 @@ public partial class MainWindow : Window
         _closingAsked = true;
         try
         {
+            if (_viewModel.Backups.IsBusy)
+            {
+                await ConfirmDialog.AskAsync(this, "Cerrar Taller",
+                    "Hay una copia o una restauración en marcha. Espera a que termine para cerrar Taller.", "Volver");
+                return;
+            }
             var running = _viewModel.Projects.Owned;
             // Al apagar el equipo no se pregunta: bloquearía el apagado.
             if (running.Count > 0 && e.CloseReason != WindowCloseReason.OSShutdown)

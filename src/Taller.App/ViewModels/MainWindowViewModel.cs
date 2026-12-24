@@ -6,17 +6,21 @@ namespace Taller.App.ViewModels;
 public sealed partial class MainWindowViewModel : ObservableObject
 {
     public const int LogsTab = 2;
+    public const int BackupsTab = 3;
 
     private readonly CancellationTokenSource _closing = new();
     private readonly SqlServerLog _sqlLog;
     private Task _sqlLogTask = Task.CompletedTask;
 
-    public MainWindowViewModel(SqlServerViewModel sqlServer, ProjectsViewModel projects, SqlServerLog sqlLog)
+    public MainWindowViewModel(SqlServerViewModel sqlServer, ProjectsViewModel projects, BackupsViewModel backups, SqlServerLog sqlLog)
     {
-        (SqlServer, Projects, _sqlLog, Logs) = (sqlServer, projects, sqlLog, new LogsViewModel(sqlLog.Log));
+        (SqlServer, Projects, Backups, _sqlLog, Logs) = (sqlServer, projects, backups, sqlLog, new LogsViewModel(sqlLog.Log));
 
         Projects.OnProjectsChanged = () =>
+        {
             Logs.SetProjects(Projects.Projects.Select(x => new LogSource(x.Name, x.Runner.Log)));
+            Backups.SetDatabases(Projects.Databases);
+        };
         Projects.OnShowLog = row =>
         {
             Logs.Selected = Logs.Sources.FirstOrDefault(x => x.Buffer == row.Runner.Log);
@@ -26,10 +30,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public SqlServerViewModel SqlServer { get; }
     public ProjectsViewModel Projects { get; }
+    public BackupsViewModel Backups { get; }
     public LogsViewModel Logs { get; }
 
     [ObservableProperty]
     private int _selectedTab;
+
+    // Los archivos se pueden haber cambiado desde fuera: se releen al entrar.
+    partial void OnSelectedTabChanged(int value)
+    {
+        if (value == BackupsTab)
+            _ = Backups.ReloadAsync();
+    }
 
     // Se llaman desde la ventana al abrirse y al cerrarse, como OnInitializedAsync y Dispose en Blazor.
     public Task OpenAsync()
