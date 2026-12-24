@@ -9,6 +9,10 @@ public sealed record ProjectInfo(string Name, string Path)
     public bool IsRunnable { get; init; }
     public string? UserSecretsId { get; init; }
     public LaunchProfile? Profile { get; init; }
+    /// <summary>Usa el paquete que dotnet ef exige al proyecto de inicio.</summary>
+    public bool HasEfDesign { get; init; }
+    /// <summary>Rutas completas de los proyectos a los que hace referencia.</summary>
+    public IReadOnlyList<string> References { get; init; } = [];
 
     public static async Task<ProjectInfo> ReadAsync(string path, CancellationToken ct = default)
     {
@@ -26,6 +30,9 @@ public sealed record ProjectInfo(string Name, string Path)
 
         // Se busca por nombre local porque los proyectos antiguos llevan un espacio de nombres XML.
         string? Property(string name) => xml.Descendants().LastOrDefault(x => x.Name.LocalName == name)?.Value.Trim();
+
+        IEnumerable<string> Includes(string name) => xml.Descendants().Where(x => x.Name.LocalName == name)
+            .Select(x => (string?)x.Attribute("Include")).OfType<string>();
 
         var sdk = (string?)xml.Root?.Attribute("Sdk") ?? "";
         var isTest = string.Equals(Property("IsTestProject"), "true", StringComparison.OrdinalIgnoreCase)
@@ -47,6 +54,9 @@ public sealed record ProjectInfo(string Name, string Path)
         {
             IsRunnable = runnable && !isTest,
             UserSecretsId = Property("UserSecretsId") is { Length: > 0 } id ? id : null,
+            HasEfDesign = Includes("PackageReference").Contains("Microsoft.EntityFrameworkCore.Design", StringComparer.OrdinalIgnoreCase),
+            References = [.. Includes("ProjectReference").Select(x =>
+                System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, x.Replace('\\', '/'))))],
         };
         return project.IsRunnable
             ? project with { Profile = await LaunchProfile.ReadAsync(project.Folder, ct).ConfigureAwait(false) }

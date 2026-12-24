@@ -34,9 +34,17 @@ public sealed class DatabaseBackups(ICommandRunner runner, SqlServerContainer se
     public async Task<BackupFile> CreateAsync(
         string container, ConnectionInfo connection, BackupKind kind = BackupKind.Manual, IProgress<string>? progress = null)
     {
+        return await CreateIfExistsAsync(container, connection, kind, progress).ConfigureAwait(false)
+            ?? throw new TallerException($"La base «{connection.Database}» no existe en SQL Server.", "Créala primero, por ejemplo aplicando las migraciones.");
+    }
+
+    /// <summary>Como CreateAsync, pero devuelve null si la base no existe todavía.</summary>
+    public async Task<BackupFile?> CreateIfExistsAsync(
+        string container, ConnectionInfo connection, BackupKind kind, IProgress<string>? progress = null)
+    {
         await CheckAsync(container, connection).ConfigureAwait(false);
         if (await GetStateAsync(container, connection).ConfigureAwait(false) is null)
-            throw new TallerException($"La base «{connection.Database}» no existe en SQL Server.", "Créala primero, por ejemplo aplicando las migraciones.");
+            return null;
 
         var temporary = NewTemporary();
         try
