@@ -193,7 +193,8 @@ public sealed class EfMigrations(ICommandRunner runner, Func<IPEndPoint, Cancell
         if (Has("doesn't reference Microsoft.EntityFrameworkCore.Design"))
             return new TallerException("El proyecto de inicio elegido no usa el paquete Microsoft.EntityFrameworkCore.Design.", "Elige otro proyecto de inicio.");
 
-        var reason = all.Split('\n').FirstOrDefault(x => Prefix(x) == "error")?[9..].Trim();
-        return new TallerException(reason is null ? problem : $"{problem} EF dice: {reason}", "Tienes el resto en la salida.");
+        // La última: las anteriores son la orden SQL que ha fallado y la traza.
+        var reason = all.Split('\n').LastOrDefault(x => Prefix(x) == "error")?[9..].Trim();
+        return new TallerException(reason is null ? problem : $"{problem} EF dice: {reason.TrimEnd('.')}.", "Tienes el resto en la salida.");
     }
 }

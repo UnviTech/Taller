@@ -68,7 +68,7 @@ public class MigrationTests
     [InlineData("dotnet build", "No .NET SDKs were found.", "SDK de .NET")]
     [InlineData("dbcontext info", "error:   More than one DbContext was found. Specify", "varios DbContext")]
     [InlineData("dbcontext info", "Could not execute because the specified command or file was not found.", "dotnet tool install")]
-    [InlineData("migrations list", "error:   Algo raro", "EF dice: Algo raro")]
+    [InlineData("migrations list", "error:   Failed executing DbCommand\nerror:   Algo raro.", "EF dice: Algo raro. T")]
     public async Task Explains_failures(string fail, string output, string expected)
     {
         var error = await Assert.ThrowsAsync<TallerException>(() => Build(Runner(List(), fail, output)).ReadAsync(Projects, _ => { }, Ct));
