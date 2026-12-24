@@ -66,6 +66,9 @@
     <Setter Property="Padding" Value="12,5" />
   </Style>
 
+  <Style Selector="TextBox">
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource AppDim}" />
+  </Style>
   <!-- Fluent hace casi transparente el texto de ayuda de las casillas. -->
   <Style Selector="TextBox /template/ TextBlock#PART_Placeholder">
     <Setter Property="Opacity" Value="1" />
