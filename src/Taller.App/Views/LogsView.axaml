@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Taller.App.ViewModels"
+             x:Class="Taller.App.Views.LogsView"
+             x:DataType="vm:LogsViewModel">
+  <DockPanel Margin="16">
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,12">
+      <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Selected}" Width="180" AutomationProperties.Name="Log">
+        <ComboBox.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBox Name="SearchBox" Text="{Binding Filter}" PlaceholderText="Buscar (Ctrl+F)" Width="220" VerticalContentAlignment="Center" />
+      <ToggleButton Content="{Binding FollowText}" IsChecked="{Binding IsFollowing}" />
+      <Button Content="Co_piar" Click="Copy" ToolTip.Tip="Copia las líneas elegidas, o todas si no hay ninguna" />
+      <Button Content="_Vaciar" Command="{Binding ClearCommand}" />
+    </WrapPanel>
+
+    <!-- El ListBox solo crea los controles de las líneas visibles, como <Virtualize> en Blazor. -->
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <ListBox Name="LineList" Classes="log" ItemsSource="{Binding Lines}" SelectionMode="Multiple" AutoScrollToSelectedItem="False"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding Text}"
+                       Classes.error="{Binding Level, Converter={x:Static vm:LevelConverters.IsError}}"
+                       Classes.warning="{Binding Level, Converter={x:Static vm:LevelConverters.IsWarning}}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</UserControl>
