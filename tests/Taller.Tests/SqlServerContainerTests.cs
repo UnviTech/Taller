@@ -100,7 +100,20 @@ public class SqlServerContainerTests
         await container.RestartAsync("mssql", Ct);
 
         Assert.Equal(["docker start mssql", "docker unpause mssql", "docker stop -t 30 mssql", "docker restart -t 30 mssql"],
-            runner.Commands.Where(x => !x.Contains("inspect")));
+            runner.Commands.Where(x => !x.Contains("inspect") && !x.Contains("exec")));
+    }
+
+    [Fact]
+    public async Task Stop_also_signals_sql_server_after_ordering_it_to_docker()
+    {
+        // Que falle la señal no impide parar.
+        var runner = new FakeRunner(x => x.Arguments[0] == "exec" ? Error("fallo") : new CommandResult(0, "", ""));
+
+        await new SqlServerContainer(runner).StopAsync("mssql", Ct);
+
+        Assert.Equal("docker stop -t 30 mssql", runner.Commands[0]);
+        Assert.StartsWith("docker exec mssql bash -c", runner.Commands[1]);
+        Assert.Contains("kill -TERM", runner.Commands[1]);
     }
 
     [Fact]

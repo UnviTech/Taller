@@ -94,10 +94,32 @@ public sealed class SqlServerContainer(ICommandRunner runner, Func<IPEndPoint, C
         await ActAsync(state.Output.Trim() == "paused" ? "unpause" : "start", name, [], ct).ConfigureAwait(false);
     }
 
-    // Se le dan 30 segundos (Docker da 10) para que SQL Server cierre bien las bases antes de forzarlo.
-    public Task StopAsync(string name, CancellationToken ct = default) => ActAsync("stop", name, ["-t", "30"], ct);
+    // Se dan 30 segundos (Docker da 10) para que SQL Server cierre bien las bases antes de forzarlo.
+    public Task StopAsync(string name, CancellationToken ct = default) => ShutDownAsync("stop", name, ct);
 
-    public Task RestartAsync(string name, CancellationToken ct = default) => ActAsync("restart", name, ["-t", "30"], ct);
+    public Task RestartAsync(string name, CancellationToken ct = default) => ShutDownAsync("restart", name, ct);
+
+    // En la imagen de SQL Server 2025 el proceso 1 es un script que no reenvía SIGTERM, así que
+    // «docker stop» agota el plazo y mata a SQL Server. Se le envía la señal directamente a él. Si el
+    // proceso 1 ya es sqlservr no hace falta: la recibe de Docker.
+    private const string SignalSqlServer = """[ "$(cat /proc/1/comm)" = sqlservr ] || kill -TERM $(cat /proc/1/task/1/children)""";
+
+    private async Task ShutDownAsync(string action, string name, CancellationToken ct)
+    {
+        CheckName(name);
+        // Primero la orden a Docker y, sin esperarla, la señal. Al revés, Docker podría creer que SQL Server
+        // ha terminado por su cuenta y volver a arrancarlo (política «unless-stopped»).
+        var order = ActAsync(action, name, ["-t", "30"], ct);
+        try
+        {
+            await RunAsync(QueryLimit, ct, "exec", name, "bash", "-c", SignalSqlServer).ConfigureAwait(false);
+        }
+        catch (TallerException)
+        {
+            // Sin la señal, Docker lo para igualmente al acabar el plazo.
+        }
+        await order.ConfigureAwait(false);
+    }
 
     private async Task ActAsync(string action, string name, string[] options, CancellationToken ct)
     {
