@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Taller.App.ViewModels"
+             xmlns:v="using:Taller.App.Views"
+             xmlns:p="using:Taller.Core.Projects"
+             x:Class="Taller.App.Views.MigrationsView"
+             x:DataType="vm:MigrationsViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ProjectName" x:DataType="p:ProjectInfo">
+      <TextBlock Text="{Binding Name}" />
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <!-- Arriba lo que se maneja; la lista y la salida se reparten el resto, cada una con su desplazamiento. -->
+  <Grid RowDefinitions="Auto,*,*">
+    <StackPanel Margin="16,16,16,0" Spacing="12">
+      <WrapPanel ItemSpacing="16" LineSpacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Label Content="_Migraciones" Target="{Binding #MigrationsBox}" VerticalAlignment="Center" Padding="0" />
+          <ComboBox Name="MigrationsBox" Width="190" ItemsSource="{Binding Projects}" SelectedItem="{Binding Migrations}"
+                    IsEnabled="{Binding CanChoose}" ItemTemplate="{StaticResource ProjectName}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Label Content="_Inicio" Target="{Binding #StartupBox}" VerticalAlignment="Center" Padding="0" />
+          <ComboBox Name="StartupBox" Width="190" ItemsSource="{Binding Projects}" SelectedItem="{Binding Startup}"
+                    IsEnabled="{Binding CanChoose}" ItemTemplate="{StaticResource ProjectName}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Name="ReadButton" Content="C_onsultar" Command="{Binding ReadCommand}" />
+          <Button Content="_Aplicar pendientes…" Command="{Binding ApplyCommand}" />
+        </StackPanel>
+      </WrapPanel>
+
+      <Border Classes="card error" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Ce_rrar" Command="{Binding DismissErrorCommand}" VerticalAlignment="Top" Margin="12,0,0,0" />
+          <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <StackPanel Spacing="8" IsVisible="{Binding IsBusy}">
+        <TextBlock Text="{Binding Action}" />
+        <ProgressBar IsIndeterminate="{Binding IsBusy}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Done}" TextWrapping="Wrap" IsVisible="{Binding Done, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <WrapPanel ItemSpacing="16" LineSpacing="4">
+        <TextBlock Text="{Binding TargetText}" IsVisible="{Binding TargetText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Classes="dim" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </WrapPanel>
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" Margin="0,12,0,0">
+      <ItemsControl ItemsSource="{Binding Rows}" Margin="16,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="Auto,100,*" ColumnSpacing="10" Margin="0,3">
+              <Ellipse Classes="state" Classes.ready="{Binding IsApplied}" Classes.starting="{Binding IsPending}" />
+              <TextBlock Grid.Column="1" Text="{Binding StateText}" />
+              <TextBlock Grid.Column="2" Text="{Binding Name}" ToolTip.Tip="{Binding Id}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <v:LogsView Grid.Row="2" DataContext="{Binding Output}" />
+  </Grid>
+</UserControl>

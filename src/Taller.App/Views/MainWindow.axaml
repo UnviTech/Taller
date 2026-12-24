@@ -30,5 +30,8 @@
     <TabItem Header="Copias">
       <v:BackupsView DataContext="{Binding Backups}" />
     </TabItem>
+    <TabItem Header="Migraciones">
+      <v:MigrationsView DataContext="{Binding Migrations}" />
+    </TabItem>
   </TabControl>
 </Window>

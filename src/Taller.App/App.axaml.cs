@@ -8,6 +8,7 @@ using Taller.App.Views;
 using Taller.Core;
 using Taller.Core.Backups;
 using Taller.Core.Data;
+using Taller.Core.Migrations;
 using Taller.Core.Processes;
 using Taller.Core.Sql;
 using Taller.Core.Theming;
@@ -47,10 +48,12 @@ public partial class App : Application
         Func<Task> save = () => settings.SaveAsync();
         var container = new SqlServerContainer(runner);
         var sqlServer = new SqlServerViewModel(container, settings, save);
+        var backups = new DatabaseBackups(runner, container);
         return new MainWindowViewModel(
             sqlServer,
             new ProjectsViewModel(runner, Redactor.Default, settings, save),
-            new BackupsViewModel(new DatabaseBackups(runner, container), sqlServer),
+            new BackupsViewModel(backups, sqlServer),
+            new MigrationsViewModel(new EfMigrations(runner), backups, sqlServer, Redactor.Default, settings, save),
             new SqlServerLog(Redactor.Default));
     }
 }

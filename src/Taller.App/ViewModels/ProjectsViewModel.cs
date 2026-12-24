@@ -23,6 +23,7 @@ public sealed partial class ProjectsViewModel(ICommandRunner tools, Redactor red
     public ObservableCollection<SolutionChoice> Solutions { get; } = [];
     public ObservableCollection<ProjectRowViewModel> Projects { get; } = [];
 
+    public SolutionInfo? Solution { get; private set; }
     /// <summary>Bases de datos que usan los proyectos de la solución.</summary>
     public List<DatabaseChoice> Databases { get; } = [];
 
@@ -110,9 +111,11 @@ public sealed partial class ProjectsViewModel(ICommandRunner tools, Redactor red
             Error = null;
             Projects.Clear();
             Databases.Clear();
+            Solution = null;
             Message = "Leyendo la solución…";
 
             var solution = await SolutionInfo.ReadAsync(path);
+            Solution = solution;
             var warnings = solution.Warnings.ToList();
             foreach (var project in solution.Projects.Where(x => x.IsRunnable))
             {

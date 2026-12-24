@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     {
         if (e.KeyModifiers != KeyModifiers.Control || _viewModel is null)
             return;
-        if (e.Key is >= Key.D1 and <= Key.D4)
+        if (e.Key is >= Key.D1 and <= Key.D5)
         {
             _viewModel.SelectedTab = e.Key - Key.D1;
             e.Handled = true;
@@ -55,10 +55,10 @@ public partial class MainWindow : Window
         _closingAsked = true;
         try
         {
-            if (_viewModel.Backups.IsBusy)
+            if (_viewModel.Backups.IsBusy || _viewModel.Migrations.IsApplying)
             {
                 await ConfirmDialog.AskAsync(this, "Cerrar Taller",
-                    "Hay una copia o una restauración en marcha. Espera a que termine para cerrar Taller.", "Volver");
+                    "Hay una copia, una restauración o una migración en marcha. Espera a que termine para cerrar Taller.", "Volver");
                 return;
             }
             var running = _viewModel.Projects.Owned;

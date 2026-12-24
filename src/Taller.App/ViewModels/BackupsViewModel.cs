@@ -88,7 +88,8 @@ public sealed partial class BackupsViewModel : ObservableObject
     /// <summary>Pregunta antes de restaurar. La pone la vista, que es quien puede abrir una ventana.</summary>
     public Func<string, Task<bool>>? Confirm { get; set; }
 
-    private bool CanCreate => !IsBusy && _sqlServer.IsReady && Selected is not null
+    // InUse: se están aplicando migraciones, y no se deben mezclar.
+    private bool CanCreate => !IsBusy && !_sqlServer.InUse && _sqlServer.IsReady && Selected is not null
         && DatabaseBackups.WhyNotAllowed(Selected.Connection) is null;
     private bool CanRestore(BackupRow? row) => CanCreate;
 
@@ -155,7 +156,7 @@ public sealed partial class BackupsViewModel : ObservableObject
             return;
         if (!CanCreate)
         {
-            Error = "SQL Server ha dejado de estar listo y no se ha restaurado nada.";
+            Error = "SQL Server ha dejado de estar disponible y no se ha restaurado nada.";
             return;
         }
 
@@ -194,7 +195,7 @@ public sealed partial class BackupsViewModel : ObservableObject
 
     private void OnSqlServerChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(SqlServerViewModel.IsReady))
+        if (e.PropertyName is not (nameof(SqlServerViewModel.IsReady) or nameof(SqlServerViewModel.InUse)))
             return;
         OnPropertyChanged(nameof(Hint));
         CreateCommand.NotifyCanExecuteChanged();

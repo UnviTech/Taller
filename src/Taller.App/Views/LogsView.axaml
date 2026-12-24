@@ -5,7 +5,7 @@
              x:DataType="vm:LogsViewModel">
   <DockPanel Margin="16">
     <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,12">
-      <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Selected}" Width="180" AutomationProperties.Name="Log">
+      <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Selected}" Width="180" IsVisible="{Binding CanChoose}" AutomationProperties.Name="Log">
         <ComboBox.ItemTemplate>
           <DataTemplate>
             <TextBlock Text="{Binding Name}" />

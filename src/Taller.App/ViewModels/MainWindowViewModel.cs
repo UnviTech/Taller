@@ -12,14 +12,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly SqlServerLog _sqlLog;
     private Task _sqlLogTask = Task.CompletedTask;
 
-    public MainWindowViewModel(SqlServerViewModel sqlServer, ProjectsViewModel projects, BackupsViewModel backups, SqlServerLog sqlLog)
+    public MainWindowViewModel(SqlServerViewModel sqlServer, ProjectsViewModel projects, BackupsViewModel backups, MigrationsViewModel migrations,
+        SqlServerLog sqlLog)
     {
-        (SqlServer, Projects, Backups, _sqlLog, Logs) = (sqlServer, projects, backups, sqlLog, new LogsViewModel(sqlLog.Log));
+        (SqlServer, Projects, Backups, Migrations, _sqlLog, Logs) = (sqlServer, projects, backups, migrations, sqlLog, new LogsViewModel(sqlLog.Log));
 
         Projects.OnProjectsChanged = () =>
         {
             Logs.SetProjects(Projects.Projects.Select(x => new LogSource(x.Name, x.Runner.Log)));
             Backups.SetDatabases(Projects.Databases);
+            _ = Migrations.SetSolutionAsync(Projects.Solution);
         };
         Projects.OnShowLog = row =>
         {
@@ -31,6 +33,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public SqlServerViewModel SqlServer { get; }
     public ProjectsViewModel Projects { get; }
     public BackupsViewModel Backups { get; }
+    public MigrationsViewModel Migrations { get; }
     public LogsViewModel Logs { get; }
 
     [ObservableProperty]
@@ -73,6 +76,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public async Task CloseAsync()
     {
         await _closing.CancelAsync();
+        await Migrations.CancelReadingAsync();
         await _sqlLogTask;
     }
 }

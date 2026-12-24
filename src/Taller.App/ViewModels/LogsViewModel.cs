@@ -15,11 +15,15 @@ public sealed partial class LogsViewModel : ObservableObject
 {
     private long _next;
 
-    public LogsViewModel(LogBuffer sqlServer)
+    /// <param name="onlyName">Si solo va a tener este log, su nombre: así no se ofrece elegir.</param>
+    public LogsViewModel(LogBuffer first, string? onlyName = null)
     {
-        Sources = [new LogSource("SQL Server", sqlServer)];
+        Sources = [new LogSource(onlyName ?? "SQL Server", first)];
+        CanChoose = onlyName is null;
         _selected = Sources[0];
     }
+
+    public bool CanChoose { get; }
 
     public ObservableCollection<LogSource> Sources { get; }
 
