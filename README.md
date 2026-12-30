@@ -125,7 +125,7 @@ No necesitan Docker ni SQL Server.
 
 <img src="taller.svg" alt="" width="32">
 
-**Taller** · Hecho por Unai con .NET y Avalonia, para Omarchy
+**Taller** · Hecho por Unai con .NET y Avalonia, para Omarchy · [Todos los derechos reservados](LICENSE.txt)
 
 [Volver arriba](#taller)
 

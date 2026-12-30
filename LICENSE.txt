@@ -1,0 +1,14 @@
+Copyright (c) 2026 Unai Villar López. Todos los derechos reservados.
+
+Este código se publica únicamente para su consulta como portfolio.
+
+No se permite su uso, copia, modificación, distribución ni explotación
+comercial, total o parcial, sin autorización previa por escrito del autor.
+Quedan a salvo los derechos que los Términos de Servicio de GitHub conceden
+a sus usuarios y los que la ley reconoce sin necesidad de permiso.
+
+Los componentes de terceros incluidos en este repositorio (bibliotecas,
+fuentes, iconos, etc.) conservan sus propias licencias y no se ven
+afectados por este aviso.
+
+EL SOFTWARE SE OFRECE "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO.
